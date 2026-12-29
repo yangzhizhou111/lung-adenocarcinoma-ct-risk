@@ -1,0 +1,4 @@
+reference_cohort,risk_group,risk_group_label,n,p05,median,q1,q3,p95
+internal_final_train_all,MIA_AIS,MIA/AIS,179,0.063000,0.152064,0.104377,0.262393,0.492000
+internal_final_train_all,low_risk_invasive,Low-risk invasive,191,0.109000,0.313019,0.210024,0.471913,0.692000
+internal_final_train_all,high_risk_invasive,High-risk invasive,372,0.252000,0.765896,0.545161,0.873847,0.954000

@@ -1,0 +1,126 @@
+{
+  "schema_version": 2,
+  "lock_date": "2026-07-05",
+  "fold_construction_seed": 20260605,
+  "candidate_training_seed": 20260625,
+  "selection_seed": 20260625,
+  "selection_data": "internal pooled out-of-fold predictions only",
+  "external_used_for_selection": false,
+  "comparison_precision_decimals": 3,
+  "tie_break_rule": "select the simpler architecture when internal AUC is equal at three-decimal precision",
+  "model": {
+    "architecture": "hybrid two-stage cascade",
+    "stage1": "residual longitudinal transformer ensemble",
+    "stage2": "cross-sectional conditional high-risk ensemble",
+    "end_to_end_formula": "prob_invasive * prob_high_risk_conditional"
+  },
+  "stage1_components": [
+    {
+      "component": "emv_inception",
+      "candidate_id": "emv_inception__001",
+      "geometry": "large60_50_37p5_25",
+      "visual_learning_rate": 0.0003,
+      "residual_learning_rate": 0.00003,
+      "ensemble_weight": 0.28
+    },
+    {
+      "component": "emv_resnet",
+      "candidate_id": "emv_resnet__007",
+      "geometry": "large60_50_37p5_25",
+      "visual_learning_rate": 0.0003,
+      "residual_learning_rate": 0.00003,
+      "ensemble_weight": 0.16
+    },
+    {
+      "component": "emv_vgg",
+      "candidate_id": "emv_vgg__013",
+      "geometry": "large60_50_37p5_25",
+      "visual_learning_rate": 0.0001,
+      "residual_learning_rate": 0.00003,
+      "ensemble_weight": 0.32
+    },
+    {
+      "component": "fmcib",
+      "candidate_id": "fmcib__025",
+      "geometry": "small40_37p5_25_12p5",
+      "head_learning_rate": 0.0003,
+      "backbone_learning_rate": 1e-7,
+      "residual_learning_rate": 0.00003,
+      "ensemble_weight": 0.24
+    }
+  ],
+  "stage2_components": [
+    {
+      "component": "emv_inception",
+      "candidate_id": "emv_inception__004",
+      "geometry": "small40_37p5_25_12p5",
+      "visual_learning_rate": 0.0003,
+      "ensemble_weight": 0.3
+    },
+    {
+      "component": "emv_resnet",
+      "candidate_id": "emv_resnet__007",
+      "geometry": "large60_50_37p5_25",
+      "visual_learning_rate": 0.0003,
+      "ensemble_weight": 0.32
+    },
+    {
+      "component": "emv_vgg",
+      "candidate_id": "emv_vgg__014",
+      "geometry": "large60_50_37p5_25",
+      "visual_learning_rate": 0.0003,
+      "ensemble_weight": 0.24
+    },
+    {
+      "component": "fmcib",
+      "candidate_id": "fmcib__022",
+      "geometry": "small40_37p5_25_12p5",
+      "head_learning_rate": 0.0003,
+      "backbone_learning_rate": 0.000001,
+      "ensemble_weight": 0.14
+    }
+  ],
+  "stage1_internal_selection": {
+    "crosssectional": {
+      "auc": 0.869417,
+      "average_precision": 0.959668,
+      "nll": 0.357099,
+      "brier": 0.113971
+    },
+    "longitudinal": {
+      "auc": 0.872071,
+      "average_precision": 0.960411,
+      "nll": 0.352546,
+      "brier": 0.112215
+    },
+    "selected": "longitudinal"
+  },
+  "stage2_internal_selection_conditional": {
+    "crosssectional": {
+      "auc": 0.794728,
+      "average_precision": 0.866894,
+      "nll": 0.53317,
+      "brier": 0.176623
+    },
+    "longitudinal": {
+      "auc": 0.794854,
+      "average_precision": 0.871555,
+      "nll": 0.520555,
+      "brier": 0.172338
+    },
+    "selected": "crosssectional",
+    "selection_reason": "conditional AUC equal at three-decimal precision; selected the simpler architecture"
+  },
+  "thresholds": {
+    "stage1_invasive": 0.775867,
+    "end_to_end_high_risk": 0.524498,
+    "selection": "maximum Youden index on internal pooled OOF predictions"
+  },
+  "bootstrap": {
+    "method": "patient-level nonparametric percentile bootstrap",
+    "replicates": 5000,
+    "seed": 20260625,
+    "seed_offsets": false,
+    "canonical_order": "target then prediction value(s)"
+  }
+}

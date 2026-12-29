@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or its released model weights, please cite the associated article and this software release."
+title: "Lung Adenocarcinoma CT Risk Pipeline"
+type: software
+authors:
+  - family-names: Yang
+    given-names: Zhizhou
+version: 1.0.0
+repository-code: "https://github.com/yangzhizhou111/lung-adenocarcinoma-ct-risk"
+abstract: >-
+  Preprocessing, model-development, inference, evaluation, and application code
+  for lung adenocarcinoma risk prediction with longitudinal Stage I and
+  single-scan Stage II.
+keywords:
+  - lung adenocarcinoma
+  - computed tomography
+  - deep learning
+  - longitudinal imaging
+  - surgical decision support

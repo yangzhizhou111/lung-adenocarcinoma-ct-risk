@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "analysis_name": "locked_lung_adenocarcinoma_ct_model",
+  "data": {
+    "manifest": "scans.csv",
+    "patch_shape": [
+      1,
+      64,
+      64,
+      64
+    ],
+    "patch_dtype": "float32",
+    "patch_spacing_mm": 0.78125,
+    "patch_extent_mm": 50,
+    "max_scans": 3,
+    "recent_scan_max_days": 180,
+    "splits": [
+      "training_internal",
+      "external_validation"
+    ],
+    "internal_folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "locked_sequence_lengths": {
+      "overall": {
+        "1": 529,
+        "2": 287,
+        "3": 336
+      },
+      "training_internal": {
+        "1": 385,
+        "2": 193,
+        "3": 266
+      },
+      "external_validation": {
+        "1": 144,
+        "2": 94,
+        "3": 70
+      }
+    },
+    "locked_counts": {
+      "subjects": 1152,
+      "scans": 2111,
+      "internal_subjects": 844,
+      "external_subjects": 308,
+      "internal_stage1_positive": 665,
+      "internal_stage1_negative": 179,
+      "external_stage1_positive": 190,
+      "external_stage1_negative": 118,
+      "internal_stage2_positive": 372,
+      "internal_stage2_negative": 191,
+      "external_stage2_positive": 74,
+      "external_stage2_negative": 62,
+      "internal_end_to_end_positive": 372,
+      "internal_end_to_end_negative": 370,
+      "external_end_to_end_positive": 74,
+      "external_end_to_end_negative": 180
+    }
+  },
+  "randomness": {
+    "fold_construction_seed": 20260605,
+    "training_seed": 20260625,
+    "selection_seed": 20260625,
+    "deterministic_cudnn": true
+  },
+  "geometries": {
+    "large60": {
+      "crop_voxels": [
+        64,
+        48,
+        32
+      ],
+      "crop_mm": [
+        50,
+        37.5,
+        25
+      ],
+      "input_voxels": 60
+    },
+    "small40": {
+      "crop_voxels": [
+        48,
+        32,
+        16
+      ],
+      "crop_mm": [
+        37.5,
+        25,
+        12.5
+      ],
+      "input_voxels": 40
+    }
+  },
+  "augmentation": {
+    "rotation_degrees": 7.5,
+    "rotation_probability": 0.5,
+    "translation_voxels": 4,
+    "translation_probability": 1,
+    "native_resolution_probability": 0.45,
+    "native_xy_max_mm": 1,
+    "native_z_max_mm": 1.25,
+    "filter_probability": 0.4,
+    "noise_probability": 0.65,
+    "noise_sd_hu": [
+      18,
+      77
+    ],
+    "flips": false
+  },
+  "cross_sectional": {
+    "families": [
+      "inception",
+      "resnet",
+      "vgg",
+      "fmcib"
+    ],
+    "endpoints": [
+      "stage1",
+      "stage2",
+      "direct_high_risk"
+    ],
+    "epochs": 150,
+    "patience": 15,
+    "minimum_epochs": 10,
+    "auc_checkpoint_tolerance": 0.01,
+    "dropout": 0.5,
+    "weight_decay": 0.0001,
+    "mixed_precision": true,
+    "cnn": {
+      "optimizer": "adam",
+      "learning_rates": [
+        0.0001,
+        0.0003,
+        0.001
+      ],
+      "batch_size": {
+        "inception": 30,
+        "resnet": 15,
+        "vgg": 15
+      },
+      "hu_window": [
+        -1400,
+        400
+      ]
+    },
+    "fmcib": {
+      "optimizer": "adamw",
+      "head_learning_rate": 0.0003,
+      "backbone_learning_rates": [
+        1e-7,
+        3e-7,
+        0.000001
+      ],
+      "batch_size": 8,
+      "input_voxels": 50,
+      "input_normalization": "clip((HU + 1024) / 3072, 0, 1)",
+      "unfrozen_backbone_stages": 1,
+      "freeze_normalization_layers": true
+    },
+    "loss": {
+      "stage1": "unweighted_bce",
+      "stage2": "fold_balanced_bce",
+      "direct_high_risk": "fold_balanced_bce"
+    }
+  },
+  "longitudinal": {
+    "architecture": "zero_initialized_residual_transformer",
+    "endpoints_compared": [
+      "stage1",
+      "stage2"
+    ],
+    "max_scans": 3,
+    "time_scale_days": 30.33,
+    "embedding_dim": 64,
+    "depth": 8,
+    "heads": 8,
+    "head_dim": 64,
+    "mlp_ratio": 4,
+    "dropout": 0.1,
+    "pooling": "masked_mean",
+    "optimizer": "adamw",
+    "learning_rate": {
+      "stage1": 0.00003,
+      "stage2": 0.0001
+    },
+    "weight_decay": 0.05,
+    "batch_size": 64,
+    "epochs": 150,
+    "warmup_epochs": 10,
+    "patience": 20,
+    "minimum_epochs": 20,
+    "epoch_zero_anchor_eligible": true
+  },
+  "selection": {
+    "source": "internal_pooled_oof_only",
+    "learning_rate_primary": "auc",
+    "learning_rate_tie_breakers": {
+      "stage1_and_longitudinal_sources": [
+        "nll",
+        "deterministic_candidate_id"
+      ],
+      "stage2_locked_cascade": [
+        "end_to_end_nll",
+        "end_to_end_brier",
+        "deterministic_candidate_id"
+      ]
+    },
+    "one_candidate_per_family": true,
+    "simplex_weight_step": 0.02,
+    "ensemble_primary": "auc",
+    "ensemble_tie_breakers": [
+      "nll",
+      "brier"
+    ],
+    "architecture_precision_decimals": 3,
+    "architecture_tie_rule": "simpler",
+    "threshold": "maximum_youden_index_internal_oof"
+  },
+  "evaluation": {
+    "reporting_thresholds_internal_oof": {
+      "Stage I": 0.7758667469024658,
+      "Conditional Stage II": 0.6746591848296393,
+      "Composite high risk": 0.524498324421476
+    },
+    "reported_result_source": "frozen historical prediction tables",
+    "bootstrap_method": "patient-level nonparametric percentile bootstrap",
+    "bootstrap_replicates": 5000,
+    "bootstrap_seed": 20260625,
+    "seed_offsets": false,
+    "canonical_order": "target then prediction value(s)",
+    "average_precision": "threshold-grouped stepwise precision-recall area; tied scores are grouped"
+  },
+  "result_authority": {
+    "model_lock": "reference/FinalModelLock.json",
+    "training_workflows": "historical development recipe; fresh stochastic retraining is optional and is not required to recover reported values"
+  }
+}
